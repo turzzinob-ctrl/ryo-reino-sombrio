@@ -1,19 +1,16 @@
-RYO: O REINO SOMBRIO — protótipo mobile
+RYO 2.0 — O REINO SOMBRIO
 
-COMO JOGAR NO ANDROID
-1. Extraia o ZIP.
-2. Abra index.html no Chrome (ou publique a pasta em um host HTTPS).
-3. Em uma hospedagem HTTPS, use o menu do Chrome > "Adicionar à tela inicial" para instalar como app web.
-4. Jogue em modo paisagem. Os controles de toque aparecem na tela.
+COMO PUBLICAR:
+1. Extraia este ZIP no celular.
+2. Abra a pasta ryo-2 do seu repositório GitHub.
+3. Envie os quatro arquivos extraídos para dentro dela, substituindo os arquivos antigos quando solicitado.
+4. Faça Commit changes.
+5. Abra: https://turzzinob-ctrl.github.io/ryo-reino-sombrio/ryo-2/
 
-CONTROLES
-◀ ▶ mover | PULAR | SOCO | CHUTE | ESPECIAL
-Teclado: setas, Espaço, Z, X, C.
+CONTROLES:
+- ◀ ▶: mover
+- PULAR: saltar
+- SOCO / CHUTE: atacar
+- ESPECIAL: ataque especial (precisa carregar energia)
 
-CONTEÚDO DO PROTÓTIPO
-- 6 fases, inimigos variados, chefes, vida, energia, pontuação e itens de cura.
-- Controles touch e teclado.
-- Arte pixelada desenhada em tempo real no Canvas.
-
-NOTA
-Este pacote é um jogo web/PWA inicial, não um APK Android compilado. Para gerar APK nativo é necessário empacotar o projeto em Android Studio/Capacitor e assinar o aplicativo. O protótipo pode ser aberto no Android pelo navegador.
+Esta é uma versão web jogável, não um APK nativo.

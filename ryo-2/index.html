@@ -1,77 +1,74 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#111827"><link rel="manifest" href="manifest.webmanifest"><title>RYO: O Reino Sombrio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>RYO 2.0 — O Reino Sombrio</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial;touch-action:none}
-#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#25334a,#0d1421)}
-#game{width:min(100vw,960px);height:auto;max-height:76vh;image-rendering:pixelated;border:3px solid #53627a;border-radius:8px;box-shadow:0 12px 40px #0009;background:#17243a}
-#hud{width:min(100vw,960px);display:flex;gap:12px;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;font-weight:800;letter-spacing:.4px}
-.meter{height:9px;width:95px;background:#303b50;border:1px solid #8290a6;border-radius:8px;overflow:hidden;display:inline-block;vertical-align:middle}.fill{height:100%;background:#55df81;width:100%}#energy{background:#58b9ff}
-#controls{width:min(100vw,960px);display:flex;justify-content:space-between;align-items:center;padding:8px 14px;gap:12px}
-.pad,.actions{display:flex;gap:9px;align-items:center}.ctl{border:2px solid #8da2bf;background:#26364e;color:white;border-radius:15px;min-width:55px;height:53px;font-size:19px;font-weight:900;box-shadow:0 4px #101827;user-select:none;touch-action:none}.ctl:active,.ctl.down{transform:translateY(3px);box-shadow:0 1px #101827;background:#48658a}.small{font-size:11px;display:block}
-#help{font-size:11px;color:#b8c5d8;text-align:center;padding:0 8px 5px}
-@media(min-width:700px){#controls{padding:5px 25px}.ctl{min-width:62px;height:52px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:white;font-family:system-ui;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(#17263c,#080e18)}
+#hud{width:min(100vw,960px);display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:12px;font-weight:800}
+.meter{display:inline-block;width:70px;height:9px;background:#303b50;border:1px solid #8795aa;border-radius:8px;overflow:hidden;vertical-align:middle}.fill{height:100%;background:#52e184;width:100%}
+canvas{width:min(100vw,960px);height:auto;max-height:70vh;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #71829b;background:#18263a}
+#controls{width:min(100vw,960px);display:flex;justify-content:space-between;padding:5px 8px;gap:6px}
+.group{display:flex;gap:6px}.ctl{min-width:45px;height:47px;border:2px solid #9aacc5;border-radius:12px;background:#293c58;color:white;font-weight:900;font-size:18px;box-shadow:0 3px #101827;touch-action:none}.ctl:active,.ctl.down{transform:translateY(2px);background:#526e94}.ctl small{display:block;font-size:9px}
+#hint{font-size:10px;color:#bdc9d9;text-align:center;padding:0 8px}
 </style></head>
-<body><div id="wrap">
-<div id="hud"><span>❤️ <span id="hptext">5</span> <i class="meter"><i class="fill" id="hp"></i></i></span><span>⚡ <i class="meter"><i class="fill" id="energy"></i></i></span><span id="stage">FASE 1/6</span><span>⭐ <b id="score">0</b></span></div>
+<body><main id="app">
+<div id="hud"><span>❤️ <b id="hptext">5</b> <i class="meter"><i class="fill" id="hp"></i></i></span><span>⚡ <i class="meter"><i class="fill" id="energy"></i></i></span><b id="stage">FASE 1/5</b><span>⭐ <b id="score">0</b></span></div>
 <canvas id="game" width="480" height="270"></canvas>
-<div id="controls"><div class="pad"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="actions"><button class="ctl" data-key="jump">⬆<span class="small">PULAR</span></button><button class="ctl" data-key="punch">✊<span class="small">SOCO</span></button><button class="ctl" data-key="kick">🦶<span class="small">CHUTE</span></button><button class="ctl" data-key="special">⚡<span class="small">ESPECIAL</span></button></div></div>
-<div id="help">Toque nos botões ou use ← →, Espaço, Z, X e C. Derrote inimigos, avance e salve sua irmã!</div>
-</div>
+<div id="controls"><div class="group"><button class="ctl" data-k="left">◀</button><button class="ctl" data-k="right">▶</button></div><div class="group"><button class="ctl" data-k="jump">⬆<small>PULAR</small></button><button class="ctl" data-k="punch">✊<small>SOCO</small></button><button class="ctl" data-k="kick">🦶<small>CHUTE</small></button><button class="ctl" data-k="special">⚡<small>ESPECIAL</small></button></div></div>
+<div id="hint">Avance até o chefe de cada região. Setas, espaço, Z, X e C também funcionam.</div></main>
 <script>
 (()=>{
 const c=document.getElementById('game'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-const W=480,H=270,keys={},stages=[
-{name:'Vila das Cinzas',sky:'#293b52',ground:'#70513f',enemy:'soldier',boss:'Capitão de Elite',intro:'A vila caiu. Mas Ryo ainda está de pé.'},
-{name:'Trilha dos Bandidos',sky:'#31536a',ground:'#6c7650',enemy:'ninja',boss:'Mestre das Lâminas',intro:'Ryo: “Vocês escolheram o pior dia para usar uniforme.”'},
-{name:'Fábrica de Ferro',sky:'#394454',ground:'#56616b',enemy:'robot',boss:'General Mecânico',intro:'O coração da fábrica pulsa com energia roubada.'},
-{name:'Pântano Arcano',sky:'#344b4d',ground:'#4e654e',enemy:'mage',boss:'Feiticeira Sombria',intro:'A magia do rei está apodrecendo a terra.'},
-{name:'Fortaleza do Rei',sky:'#46384e',ground:'#66515e',enemy:'mix',boss:'Guardião do Trono',intro:'Ryo: “Castelo grande. Ego maior ainda.”'},
-{name:'Salão do Rei Sombrio',sky:'#261f3e',ground:'#4b3b5f',enemy:'mix',boss:'Rei Sombrio',intro:'Sua irmã está perto. É hora de acabar com isso.'}
-];
-let level=0,score=0,hp=5,energy=100,frame=0,mode='title',message='',msgT=0,shake=0;
-let p={x:55,y:190,vx:0,vy:0,w:18,h:30,face:1,ground:true,atk:0,atkType:'punch',cool:0,inv:0,combo:0,comboT:0};
-let enemies=[],particles=[],boss=null,pickups=[];
-const floor=224;
-function spawn(){enemies=[];pickups=[];boss=null;for(let i=0;i<5;i++){let type=stages[level].enemy;if(type==='mix')type=['soldier','ninja','robot','mage'][i%4];enemies.push({x:145+i*68,y:floor-28,w:type==='robot'?25:18,h:type==='robot'?31:27,hp:type==='robot'?4:2,max:type==='robot'?4:2,type,cd:40+i*13,face:-1,flash:0})}boss={x:425,y:floor-42,w:34,h:42,hp:level===5?18:10,max:level===5?18:10,name:stages[level].boss,cd:80,flash:0};p.x=45;p.y=floor-p.h;p.vx=p.vy=0;p.inv=70;message=stages[level].intro;msgT=170}
-function start(){mode='play';spawn()}
-function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
-function text(t,x,y,size=10,col='#fff'){g.font=`bold ${size}px monospace`;g.fillStyle='#111827';g.fillText(t,x+1,y+1);g.fillStyle=col;g.fillText(t,x,y)}
-function hero(x,y,face,attack=0){g.save();g.translate(x+9,y);g.scale(face,1);rect(-7,7,14,15,'#e5a36d');rect(-8,2,16,8,'#202a43');rect(-6,10,12,8,'#f1bd8d');rect(-7,18,6,9,'#2767a8');rect(1,18,6,9,'#2767a8');rect(-8,26,8,4,'#342b36');rect(1,26,8,4,'#342b36');rect(-8,0,16,4,'#d94c43');rect(-7,-3,13,4,'#e5a36d');rect(2,8,2,2,'#172033');if(attack){rect(7,11,attack===2?18:13,5,'#e5a36d');rect(17,9,5,8,'#f2d18a')}else rect(6,12,4,8,'#e5a36d');g.restore()}
-function drawEnemy(e){let col={soldier:'#c64e4e',ninja:'#373b69',robot:'#8c9aa8',mage:'#a36bd1'}[e.type]||'#c64e4e';if(e.flash%2)col='#fff';rect(e.x,e.y+5,e.w,e.h-5,col);rect(e.x+2,e.y,e.w-4,9,'#d7a47c');rect(e.x+3,e.y+3,3,2,'#182033');rect(e.x+e.w-6,e.y+3,3,2,'#182033');rect(e.x+2,e.y+e.h-5,6,5,'#25283c');rect(e.x+e.w-8,e.y+e.h-5,6,5,'#25283c');if(e.type==='robot'){rect(e.x-3,e.y+8,e.w+6,7,'#b7c3ca');rect(e.x+8,e.y+10,5,4,'#f1b94c')}if(e.type==='mage')rect(e.x+4,e.y-5,e.w-8,6,'#6c3e99');}
-function background(){rect(0,0,W,H,stages[level].sky);for(let i=0;i<7;i++){let x=i*82-(frame*.25%82);rect(x,70,42,150,'#17263b');rect(x+8,55,26,18,'#24364d');rect(x+15,90,4,9,'#f0bf67');rect(x+28,130,4,9,'#f0bf67')}rect(0,floor,W,H-floor,stages[level].ground);for(let i=0;i<16;i++){let x=(i*37-frame*.7)%W;rect(x,floor+9,17,3,'#8e7757')}rect(0,floor-3,W,4,'#b5a078');}
-function hit(target,dmg){target.hp-=dmg;target.flash=10;shake=5;score+=10;for(let i=0;i<5;i++)particles.push({x:target.x+target.w/2,y:target.y+10,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:18,col:'#ffe28a'});if(target.hp<=0){score+=target===boss?500:60;if(target===boss){boss=null; if(level===5){mode='win';message='RYO: “Acabou. Vamos para casa.”';msgT=9999}else{mode='clear';message='CHEFE DERROTADO!';msgT=160}}else{enemies=enemies.filter(e=>e!==target);if(Math.random()<.25)pickups.push({x:target.x,y:floor-13,type:'heart'})}}}
-function attack(type){if(mode!=='play'||p.cool>0)return;p.atk=13;p.atkType=type;p.cool=type==='special'?38:20;if(type==='special'){if(energy<35){message='Energia insuficiente!';msgT=55;return}energy-=35;for(let e of enemies)if(Math.abs(e.x-p.x)<95)hit(e,2);if(boss&&Math.abs(boss.x-p.x)<110)hit(boss,3);return}let range=type==='kick'?38:31;for(let e of [...enemies,boss].filter(Boolean)){let dx=(e.x+e.w/2)-(p.x+9);if(Math.abs(dx)<range&&Math.sign(dx)===p.face)hit(e,type==='kick'?2:1)}}
-function update(){frame++;if(mode!=='play')return;
-let move=(keys.right?1:0)-(keys.left?1:0);p.vx=move*2.15;if(move)p.face=move;p.x=Math.max(2,Math.min(W-p.w-2,p.x+p.vx));if(keys.jump&&p.ground){p.vy=-6.7;p.ground=false;keys.jump=false}p.vy+=.31;p.y+=p.vy;if(p.y>=floor-p.h){p.y=floor-p.h;p.vy=0;p.ground=true}
-if(keys.punch){attack('punch');keys.punch=false}if(keys.kick){attack('kick');keys.kick=false}if(keys.special){attack('special');keys.special=false}
-if(p.cool>0)p.cool--;if(p.atk>0)p.atk--;if(p.inv>0)p.inv--;if(p.comboT>0)p.comboT--;else p.combo=0;
-for(let e of enemies){if(e.flash>0)e.flash--;let dx=p.x-e.x;if(Math.abs(dx)>25)e.x+=Math.sign(dx)*({soldier:.55,ninja:1.05,robot:.3,mage:.25}[e.type]);e.x=Math.max(0,Math.min(450,e.x));e.face=dx<0?-1:1;e.cd--;if(e.cd<=0&&Math.abs(dx)<(e.type==='mage'?155:28)){if(p.inv<=0){hp--;p.inv=65;shake=7}e.cd=e.type==='ninja'?48:75}if(e.type==='mage'&&e.cd%50===0&&Math.abs(dx)<150&&p.inv<=0){hp--;p.inv=65}}
-if(boss){if(boss.flash>0)boss.flash--;let dx=p.x-boss.x;if(Math.abs(dx)>36)boss.x+=Math.sign(dx)*.45;boss.cd--;if(boss.cd<=0&&Math.abs(dx)<100){if(p.inv<=0){hp--;p.inv=70;shake=8}boss.cd=65}}
-for(let q of pickups){q.x-=.4;if(Math.abs(q.x-p.x)<17){if(q.type==='heart')hp=Math.min(5,hp+1);q.got=true}}pickups=pickups.filter(q=>!q.got);
-for(let z of particles){z.x+=z.vx;z.y+=z.vy;z.vy+=.12;z.life--}particles=particles.filter(z=>z.life>0);
-energy=Math.min(100,energy+.045);if(hp<=0){mode='over';message='RYO FOI DERROTADO';}
-if(msgT>0)msgT--;if(shake>0)shake--;
+const W=480,H=270,FLOOR=218,keys={};
+const areas=[['VILA DAS CINZAS','#253d59','#795642','#e0a15d'],['FLORESTA PERDIDA','#183e3c','#526d4b','#8acb82'],['FÁBRICA DE FERRO','#343b50','#626b78','#f0a34a'],['PÂNTANO ARCANO','#243d46','#4d6657','#9b83df'],['CASTELO DO REI','#392b48','#66516f','#ef6675']];
+let level=0,world=0,score=0,energy=0,notice='Ryo: vou encontrar minha irmã!',noticeTime=150,ended=false,victory=false;
+const hero={x:55,y:FLOOR-32,vx:0,vy:0,hp:5,face:1,attack:0,inv:0,on:true};
+let foes=[];
+function spawn(){foes=[];for(let i=0;i<5;i++)foes.push({x:330+i*350,y:FLOOR-28,hp:2+Math.floor(level/2),max:2+Math.floor(level/2),speed:.45+level*.08,boss:false});foes.push({x:1950,y:FLOOR-40,hp:10+level*2,max:10+level*2,speed:.7,boss:true})}spawn();
+function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function label(t,x,y,size=10,col='#fff'){g.fillStyle=col;g.font='bold '+size+'px monospace';g.fillText(t,x,y)}
+function drawHero(x,y,f){box(x+5,y+22,15,8,'#202536');box(x+7,y+5,12,17,'#e7b45c');box(x+8,y,11,9,'#f1c99b');box(x+(f>0?16:4),y+3,4,3,'#202536');box(x+3,y+10,5,12,'#b84c43');box(x+17,y+10,5,12,'#b84c43');box(x+7,y+28,5,5,'#27354c');box(x+15,y+28,5,5,'#27354c')}
+function drawFoe(e,x){let boss=e.boss,col=boss?'#a34a68':'#6d8fb0';box(x+5,e.y+19,boss?27:18,8,'#1b2434');box(x+5,e.y+4,boss?27:18,17,col);box(x+7,e.y-5,boss?23:16,11,boss?'#d18b9a':'#d7ad87');box(x+8,e.y+28,6,6,'#252b3c');box(x+19,e.y+28,6,6,'#252b3c');if(boss)label('CHEFE',x,e.y-12,8,'#ffd56d')}
+function draw(){
+const [name,sky,ground,accent]=areas[level];box(0,0,W,H,sky);
+for(let i=0;i<8;i++){let x=((i*100-world*.18)%600+600)%600-60;box(x,55+(i%3)*20,45,65,'#ffffff0d');box(x+12,42+(i%3)*20,20,20,'#ffffff0d')}
+for(let i=0;i<14;i++){let x=((i*85-world*.55)%600+600)%600-50;box(x,FLOOR-55,8,55,accent+'55');box(x-8,FLOOR-55,24,7,accent+'55')}
+box(0,FLOOR,W,H-FLOOR,ground);box(0,FLOOR,W,5,accent);
+for(let i=0;i<16;i++){let x=((i*73-world)%600+600)%600-50;box(x,FLOOR+18,18,3,'#171e2b55')}
+foes.forEach(e=>{let x=e.x-world;if(x>-50&&x<W+50){drawFoe(e,x);let bw=e.boss?40:25;box(x,e.y-17,bw,4,'#291d29');box(x,e.y-17,bw*e.hp/e.max,4,'#ef6675')}});
+drawHero(hero.x,hero.y,hero.face);
+if(hero.attack>0)box(hero.x+(hero.face>0?20:-24),hero.y+10,25,8,'#fff19a');
+if(noticeTime>0){box(35,12,410,25,'#101827');label(notice,43,29,10)}
+if(ended||victory){box(55,75,370,100,'#090e19');label(victory?'VOCÊ VENCEU!':'RYO FOI DERROTADO',125,112,19,victory?'#8ef0a3':'#ff8585');label('Toque em PULAR para reiniciar',115,143,11)}
 }
-function draw(){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);background();
- // decorative breakable crates
- for(let i=0;i<3;i++){let x=100+i*160;rect(x,floor-18,15,15,'#98633d');rect(x+3,floor-15,9,3,'#d29a55')}
- for(let q of pickups){rect(q.x,floor-14,10,10,'#55df81');text('+',q.x+2,floor-6,9)}
- for(let e of enemies)drawEnemy(e);if(boss){drawEnemy({...boss,type:'robot'});rect(330,18,130,5,'#293044');rect(330,18,130*boss.hp/boss.max,5,'#e65b65');text(boss.name,330,14,8)}
- hero(p.x,p.y,p.face,p.atk?(p.atkType==='kick'?2:1):0);
- for(let z of particles)rect(z.x,z.y,3,3,z.col);
- if(msgT>0){rect(22,35,436,30,'#111827');text(message,31,54,10,'#ffe7a4')}
- if(mode==='title'||mode==='clear'||mode==='over'||mode==='win'){rect(35,65,410,125,'#101827');rect(38,68,404,119,'#263b58');text(mode==='title'?'RYO: O REINO SOMBRIO':mode==='win'?'FIM DA JORNADA!':mode==='over'?'FIM DE JOGO':'FASE CONCLUÍDA',78,95,17,'#ffe18a');text(mode==='title'?'Toque em JOGAR para começar':mode==='win'?'Sua irmã está livre. O reino pode recomeçar.':mode==='over'?'Toque em TENTAR NOVAMENTE':'Prepare-se para a próxima batalha',70,119,9);rect(172,142,136,29,'#c84d48');text(mode==='title'?'JOGAR':mode==='over'?'TENTAR NOVAMENTE':mode==='win'?'JOGAR DE NOVO':'CONTINUAR',194,161,12)}
- g.restore();
- document.getElementById('hptext').textContent=hp;document.getElementById('hp').style.width=(hp/5*100)+'%';document.getElementById('energy').style.width=energy+'%';document.getElementById('score').textContent=score;document.getElementById('stage').textContent=`FASE ${level+1}/6`;
+function update(){
+if(ended||victory)return;
+if(keys.left){hero.vx=-2.2;hero.face=-1}else if(keys.right){hero.vx=2.2;hero.face=1}else hero.vx*=.72;
+hero.x=Math.max(15,Math.min(220,hero.x+hero.vx));world=Math.min(1700,world+Math.max(0,hero.vx));
+hero.vy+=.48;hero.y+=hero.vy;if(hero.y>FLOOR-32){hero.y=FLOOR-32;hero.vy=0;hero.on=true}
+if(keys.jump&&hero.on){hero.vy=-7.8;hero.on=false}
+if(hero.attack>0)hero.attack--;if(hero.inv>0)hero.inv--;
+foes.forEach(e=>{let sx=e.x-world;if(e.hp>0&&Math.abs(sx-hero.x)<115){if(sx>hero.x)e.x-=e.speed;else e.x+=e.speed;if(Math.abs(sx-hero.x)<30&&hero.inv===0&&Math.random()<.018){hero.hp--;hero.inv=55;notice='Ryo: ainda não acabou!';noticeTime=55}}});
+if(hero.attack===8||hero.attack===4)foes.forEach(e=>{let sx=e.x-world;if(e.hp>0&&Math.abs(sx-hero.x)<(e.boss?55:42)&&Math.abs(e.y-hero.y)<38&&(sx-hero.x)*hero.face>-10){e.hp--;score+=10;energy=Math.min(100,energy+14);if(e.hp<=0)score+=25}});
+if(foes.every(e=>e.hp<=0)){if(level<4){level++;world=0;hero.x=55;spawn();notice='REGIÃO CONCLUÍDA: '+areas[level][0];noticeTime=150}else victory=true}
+if(hero.hp<=0)ended=true;
+document.getElementById('hptext').textContent=hero.hp;document.getElementById('hp').style.width=(hero.hp/5*100)+'%';document.getElementById('energy').style.width=energy+'%';document.getElementById('score').textContent=score;document.getElementById('stage').textContent='FASE '+(level+1)+'/5';
+if(noticeTime>0)noticeTime--;
 }
 function loop(){update();draw();requestAnimationFrame(loop)}loop();
-function advance(){if(mode==='title'||mode==='over'||mode==='win'){level=0;score=0;hp=5;energy=100;start()}else if(mode==='clear'){level++;hp=Math.min(5,hp+1);energy=100;start()}}
-c.addEventListener('pointerdown',()=>{if(mode!=='play')advance()});
-document.addEventListener('keydown',e=>{let m={ArrowLeft:'left',ArrowRight:'right',Space:'jump',KeyZ:'punch',KeyX:'kick',KeyC:'special',Enter:'start'}[e.code];if(m){e.preventDefault();if(m==='start'&&mode!=='play')advance();else keys[m]=true}});
-document.addEventListener('keyup',e=>{let m={ArrowLeft:'left',ArrowRight:'right',Space:'jump',KeyZ:'punch',KeyX:'kick',KeyC:'special'}[e.code];if(m)keys[m]=false});
-document.querySelectorAll('.ctl').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('down')},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('down')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+function press(k){
+if(ended||victory){if(k==='jump'||k==='punch'||k==='kick'||k==='special'){level=0;world=0;score=0;energy=0;hero.hp=5;hero.x=55;hero.y=FLOOR-32;ended=victory=false;spawn()}return}
+keys[k]=true;if(k==='punch'||k==='kick')hero.attack=k==='kick'?13:9;
+if(k==='special'&&energy>=50){energy-=50;hero.attack=15;foes.forEach(e=>{if(Math.abs(e.x-world-hero.x)<145)e.hp=Math.max(0,e.hp-3)})}
+}
+function release(k){keys[k]=false}
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('down');press(k)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove('down');release(k)}))});
+addEventListener('keydown',e=>{let m={ArrowLeft:'left',ArrowRight:'right',Space:'jump',KeyZ:'punch',KeyX:'kick',KeyC:'special'};if(m[e.code]){e.preventDefault();if(!keys[m[e.code]])press(m[e.code])}});
+addEventListener('keyup',e=>{let m={ArrowLeft:'left',ArrowRight:'right',Space:'jump',KeyZ:'punch',KeyX:'kick',KeyC:'special'};if(m[e.code])release(m[e.code])});
 })();
-</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body></html>
+</script></body></html>
